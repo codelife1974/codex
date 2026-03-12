@@ -8588,6 +8588,16 @@
             "id": {
               "type": "string"
             },
+            "metadata": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/TurnItemMetadata"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "type": {
               "enum": [
                 "UserMessage"
@@ -8615,6 +8625,16 @@
             },
             "id": {
               "type": "string"
+            },
+            "metadata": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/TurnItemMetadata"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "phase": {
               "anyOf": [
@@ -8648,6 +8668,16 @@
             "id": {
               "type": "string"
             },
+            "metadata": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/TurnItemMetadata"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "text": {
               "type": "string"
             },
@@ -8671,6 +8701,16 @@
           "properties": {
             "id": {
               "type": "string"
+            },
+            "metadata": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/TurnItemMetadata"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "raw_content": {
               "default": [],
@@ -8709,6 +8749,16 @@
             "id": {
               "type": "string"
             },
+            "metadata": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/TurnItemMetadata"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "query": {
               "type": "string"
             },
@@ -8733,6 +8783,16 @@
           "properties": {
             "id": {
               "type": "string"
+            },
+            "metadata": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/TurnItemMetadata"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "result": {
               "type": "string"
@@ -8774,6 +8834,16 @@
             "id": {
               "type": "string"
             },
+            "metadata": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/TurnItemMetadata"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "type": {
               "enum": [
                 "ContextCompaction"
@@ -8790,6 +8860,21 @@
           "type": "object"
         }
       ]
+    },
+    "TurnItemMetadata": {
+      "properties": {
+        "user_message_type": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/v2/UserMessageType"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object"
     },
     "W3cTraceContext": {
       "properties": {
@@ -11853,6 +11938,21 @@
           "turnId"
         ],
         "title": "ItemCompletedNotification",
+        "type": "object"
+      },
+      "ItemMetadata": {
+        "properties": {
+          "user_message_type": {
+            "anyOf": [
+              {
+                "$ref": "#/definitions/v2/UserMessageType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
         "type": "object"
       },
       "ItemStartedNotification": {
@@ -15457,6 +15557,16 @@
               "id": {
                 "type": "string"
               },
+              "metadata": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/v2/ItemMetadata"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "type": {
                 "enum": [
                   "userMessage"
@@ -15477,6 +15587,16 @@
             "properties": {
               "id": {
                 "type": "string"
+              },
+              "metadata": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/v2/ItemMetadata"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               },
               "phase": {
                 "anyOf": [
@@ -15514,6 +15634,16 @@
               "id": {
                 "type": "string"
               },
+              "metadata": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/v2/ItemMetadata"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "text": {
                 "type": "string"
               },
@@ -15544,6 +15674,16 @@
               },
               "id": {
                 "type": "string"
+              },
+              "metadata": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/v2/ItemMetadata"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               },
               "summary": {
                 "default": [],
@@ -15610,6 +15750,16 @@
               "id": {
                 "type": "string"
               },
+              "metadata": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/v2/ItemMetadata"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "processId": {
                 "description": "Identifier for the underlying PTY process (when available).",
                 "type": [
@@ -15649,6 +15799,16 @@
               },
               "id": {
                 "type": "string"
+              },
+              "metadata": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/v2/ItemMetadata"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               },
               "status": {
                 "$ref": "#/definitions/v2/PatchApplyStatus"
@@ -15693,6 +15853,16 @@
               },
               "id": {
                 "type": "string"
+              },
+              "metadata": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/v2/ItemMetadata"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               },
               "result": {
                 "anyOf": [
@@ -15755,6 +15925,16 @@
               "id": {
                 "type": "string"
               },
+              "metadata": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/v2/ItemMetadata"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "status": {
                 "$ref": "#/definitions/v2/DynamicToolCallStatus"
               },
@@ -15797,6 +15977,16 @@
               "id": {
                 "description": "Unique identifier for this collab tool call.",
                 "type": "string"
+              },
+              "metadata": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/v2/ItemMetadata"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               },
               "model": {
                 "description": "Model requested for the spawned agent, when applicable.",
@@ -15885,6 +16075,16 @@
               "id": {
                 "type": "string"
               },
+              "metadata": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/v2/ItemMetadata"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "query": {
                 "type": "string"
               },
@@ -15909,6 +16109,16 @@
               "id": {
                 "type": "string"
               },
+              "metadata": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/v2/ItemMetadata"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "path": {
                 "type": "string"
               },
@@ -15932,6 +16142,16 @@
             "properties": {
               "id": {
                 "type": "string"
+              },
+              "metadata": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/v2/ItemMetadata"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               },
               "result": {
                 "type": "string"
@@ -15967,6 +16187,16 @@
               "id": {
                 "type": "string"
               },
+              "metadata": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/v2/ItemMetadata"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "review": {
                 "type": "string"
               },
@@ -15991,6 +16221,16 @@
               "id": {
                 "type": "string"
               },
+              "metadata": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/v2/ItemMetadata"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "review": {
                 "type": "string"
               },
@@ -16014,6 +16254,16 @@
             "properties": {
               "id": {
                 "type": "string"
+              },
+              "metadata": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/v2/ItemMetadata"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               },
               "type": {
                 "enum": [
@@ -17596,6 +17846,14 @@
             "type": "object"
           }
         ]
+      },
+      "UserMessageType": {
+        "enum": [
+          "prompt",
+          "prompt_steering",
+          "prompt_queued"
+        ],
+        "type": "string"
       },
       "Verbosity": {
         "description": "Controls output length/detail on GPT-5 models via the Responses API. Serialized with lowercase values to match the OpenAI API.",
