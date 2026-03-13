@@ -565,7 +565,7 @@ pub fn developer_permissions_text(
     guardian_approval_enabled: bool,
     exec_policy: &Policy,
     cwd: &Path,
-    request_permission_enabled: bool,
+    additional_permissions_guidance_enabled: bool,
 ) -> String {
     let network_access = if sandbox_policy.has_full_network_access() {
         NetworkAccess::Enabled
@@ -588,7 +588,7 @@ pub fn developer_permissions_text(
         guardian_approval_enabled,
         exec_policy,
         writable_roots,
-        request_permission_enabled,
+        additional_permissions_guidance_enabled,
     )
 }
 
@@ -610,10 +610,10 @@ pub fn developer_permissions_with_network_text(
     guardian_approval_enabled: bool,
     exec_policy: &Policy,
     writable_roots: Option<Vec<WritableRoot>>,
-    request_permission_enabled: bool,
+    additional_permissions_guidance_enabled: bool,
 ) -> String {
     let on_request_instructions = || {
-        let on_request_rule = if request_permission_enabled {
+        let on_request_rule = if additional_permissions_guidance_enabled {
             APPROVAL_POLICY_ON_REQUEST_RULE_REQUEST_PERMISSION
         } else {
             APPROVAL_POLICY_ON_REQUEST_RULE
