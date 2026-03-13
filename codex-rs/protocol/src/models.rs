@@ -540,9 +540,16 @@ pub fn developer_model_switch_text(model_instructions: String) -> String {
 }
 
 pub fn developer_realtime_start_text() -> String {
+    developer_realtime_start_text_with_instructions(None)
+}
+
+pub fn developer_realtime_start_text_with_instructions(instructions: Option<&str>) -> String {
+    let instructions = instructions
+        .filter(|instructions| !instructions.is_empty())
+        .unwrap_or(REALTIME_START_INSTRUCTIONS.trim());
     format!(
         "{REALTIME_CONVERSATION_OPEN_TAG}\n{}\n{REALTIME_CONVERSATION_CLOSE_TAG}",
-        REALTIME_START_INSTRUCTIONS.trim()
+        instructions
     )
 }
 
