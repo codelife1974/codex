@@ -107,6 +107,7 @@ fn user_message(text: &str) -> ResponseItem {
         content: vec![ContentItem::InputText {
             text: text.to_string(),
         }],
+        metadata: None,
         end_turn: None,
         phase: None,
     }
@@ -119,6 +120,7 @@ fn assistant_message(text: &str) -> ResponseItem {
         content: vec![ContentItem::OutputText {
             text: text.to_string(),
         }],
+        metadata: None,
         end_turn: None,
         phase: None,
     }
@@ -131,6 +133,7 @@ fn skill_message(text: &str) -> ResponseItem {
         content: vec![ContentItem::InputText {
             text: text.to_string(),
         }],
+        metadata: None,
         end_turn: None,
         phase: None,
     }
@@ -682,6 +685,7 @@ async fn reconstruct_history_uses_replacement_history_verbatim() {
         content: vec![ContentItem::InputText {
             text: "summary".to_string(),
         }],
+        metadata: None,
         end_turn: None,
         phase: None,
     };
@@ -693,6 +697,7 @@ async fn reconstruct_history_uses_replacement_history_verbatim() {
             content: vec![ContentItem::InputText {
                 text: "stale developer instructions".to_string(),
             }],
+            metadata: None,
             end_turn: None,
             phase: None,
         },
@@ -3338,6 +3343,7 @@ async fn record_context_updates_and_set_reference_context_item_reinjects_full_co
         content: vec![ContentItem::InputText {
             text: format!("{}\nsummary", crate::compact::SUMMARY_PREFIX),
         }],
+        metadata: None,
         end_turn: None,
         phase: None,
     };
@@ -3714,6 +3720,7 @@ async fn task_finish_emits_turn_item_lifecycle_for_leftover_pending_user_input()
         content: vec![ContentItem::InputText {
             text: "late pending input".to_string(),
         }],
+        metadata: None,
         end_turn: None,
         phase: None,
     };
@@ -3785,6 +3792,75 @@ async fn task_finish_emits_turn_item_lifecycle_for_leftover_pending_user_input()
             turn_id,
             last_agent_message: None,
         }) if turn_id == tc.sub_id
+    ));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn task_finish_emits_prompt_queued_metadata_for_injected_user_input_when_feature_enabled() {
+    let (mut sess, tc, rx) = make_session_and_context_with_rx().await;
+    Arc::get_mut(&mut sess)
+        .expect("session should be uniquely owned in this test")
+        .features
+        .enable(crate::features::Feature::UserMessageTypeMetadata)
+        .expect("feature flag should be enabled for this test");
+
+    let input = vec![UserInput::Text {
+        text: "hello".to_string(),
+        text_elements: Vec::new(),
+    }];
+    sess.spawn_task(
+        Arc::clone(&tc),
+        input,
+        NeverEndingTask {
+            kind: TaskKind::Regular,
+            listen_to_cancellation_token: false,
+        },
+    )
+    .await;
+
+    while rx.try_recv().is_ok() {}
+
+    sess.inject_response_items(vec![ResponseInputItem::Message {
+        role: "user".to_string(),
+        content: vec![ContentItem::InputText {
+            text: "late queued pending input".to_string(),
+        }],
+    }])
+    .await
+    .expect("inject pending input into active turn");
+
+    sess.on_task_finished(Arc::clone(&tc), None).await;
+
+    let first = tokio::time::timeout(std::time::Duration::from_secs(2), rx.recv())
+        .await
+        .expect("expected raw response item event")
+        .expect("channel open");
+    assert!(matches!(first.msg, EventMsg::RawResponseItem(_)));
+
+    let second = tokio::time::timeout(std::time::Duration::from_secs(2), rx.recv())
+        .await
+        .expect("expected item started event")
+        .expect("channel open");
+    assert!(matches!(
+        second.msg,
+        EventMsg::ItemStarted(ItemStartedEvent {
+            item: TurnItem::UserMessage(UserMessageItem { metadata: Some(metadata), .. }),
+            ..
+        }) if metadata.user_message_type
+            == Some(codex_protocol::items::UserMessageType::PromptQueued)
+    ));
+
+    let third = tokio::time::timeout(std::time::Duration::from_secs(2), rx.recv())
+        .await
+        .expect("expected item completed event")
+        .expect("channel open");
+    assert!(matches!(
+        third.msg,
+        EventMsg::ItemCompleted(ItemCompletedEvent {
+            item: TurnItem::UserMessage(UserMessageItem { metadata: Some(metadata), .. }),
+            ..
+        }) if metadata.user_message_type
+            == Some(codex_protocol::items::UserMessageType::PromptQueued)
     ));
 }
 
@@ -3869,6 +3945,14 @@ async fn steer_input_returns_active_turn_id() {
 
     assert_eq!(turn_id, tc.sub_id);
     assert!(sess.has_pending_input().await);
+    let pending_input = sess.get_pending_input_with_metadata().await;
+    assert_eq!(pending_input.len(), 1);
+    assert_eq!(
+        pending_input
+            .first()
+            .and_then(|(_, user_message_type)| user_message_type.as_ref()),
+        Some(&codex_protocol::items::UserMessageType::PromptSteering)
+    );
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -4056,6 +4140,7 @@ async fn sample_rollout(
         content: vec![ContentItem::InputText {
             text: "first user".to_string(),
         }],
+        metadata: None,
         end_turn: None,
         phase: None,
     };
@@ -4071,6 +4156,7 @@ async fn sample_rollout(
         content: vec![ContentItem::OutputText {
             text: "assistant reply one".to_string(),
         }],
+        metadata: None,
         end_turn: None,
         phase: None,
     };
@@ -4098,6 +4184,7 @@ async fn sample_rollout(
         content: vec![ContentItem::InputText {
             text: "second user".to_string(),
         }],
+        metadata: None,
         end_turn: None,
         phase: None,
     };
@@ -4113,6 +4200,7 @@ async fn sample_rollout(
         content: vec![ContentItem::OutputText {
             text: "assistant reply two".to_string(),
         }],
+        metadata: None,
         end_turn: None,
         phase: None,
     };
@@ -4140,6 +4228,7 @@ async fn sample_rollout(
         content: vec![ContentItem::InputText {
             text: "third user".to_string(),
         }],
+        metadata: None,
         end_turn: None,
         phase: None,
     };
@@ -4155,6 +4244,7 @@ async fn sample_rollout(
         content: vec![ContentItem::OutputText {
             text: "assistant reply three".to_string(),
         }],
+        metadata: None,
         end_turn: None,
         phase: None,
     };
