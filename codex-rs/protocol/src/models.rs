@@ -1404,7 +1404,7 @@ mod tests {
     use super::*;
     use crate::config_types::SandboxMode;
     use crate::protocol::AskForApproval;
-    use crate::protocol::RejectConfig;
+    use crate::protocol::GranularApprovalConfig;
     use anyhow::Result;
     use codex_execpolicy::Policy;
     use pretty_assertions::assert_eq;
@@ -1874,11 +1874,11 @@ mod tests {
     }
 
     #[test]
-    fn includes_request_permissions_category_in_reject_policy_instructions() {
+    fn includes_request_permissions_category_in_granular_policy_instructions() {
         let text = developer_permissions_with_network_text(
             SandboxMode::WorkspaceWrite,
             NetworkAccess::Enabled,
-            AskForApproval::Reject(RejectConfig {
+            AskForApproval::Granular(GranularApprovalConfig {
                 sandbox_approval: true,
                 rules: false,
                 skill_approval: false,
@@ -1892,6 +1892,7 @@ mod tests {
         );
         assert!(text.contains("- `sandbox_approval`: true"));
         assert!(text.contains("- `rules`: false"));
+        assert!(text.contains("- `skill_approval`: false"));
         assert!(text.contains("- `request_permissions`: true"));
         assert!(text.contains("- `mcp_elicitations`: false"));
     }
