@@ -21,8 +21,6 @@ use crate::config_loader::default_project_root_markers;
 use crate::config_loader::merge_toml_values;
 use crate::config_loader::project_root_markers_from_config;
 use crate::features::Feature;
-use crate::plugins::PluginCapabilitySummary;
-use crate::plugins::render_plugins_section;
 use crate::skills::SkillMetadata;
 use crate::skills::render_skills_section;
 use codex_app_server_protocol::ConfigLayerSource;
@@ -83,7 +81,6 @@ fn render_js_repl_instructions(config: &Config) -> Option<String> {
 pub(crate) async fn get_user_instructions(
     config: &Config,
     skills: Option<&[SkillMetadata]>,
-    plugins: Option<&[PluginCapabilitySummary]>,
 ) -> Option<String> {
     let project_docs = read_project_docs(config).await;
 
@@ -111,13 +108,6 @@ pub(crate) async fn get_user_instructions(
             output.push_str("\n\n");
         }
         output.push_str(&js_repl_section);
-    }
-
-    if let Some(plugin_section) = plugins.and_then(render_plugins_section) {
-        if !output.is_empty() {
-            output.push_str("\n\n");
-        }
-        output.push_str(&plugin_section);
     }
 
     let skills_section = skills.and_then(render_skills_section);

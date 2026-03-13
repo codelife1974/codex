@@ -1,6 +1,9 @@
+use crate::instructions::PluginInstructions;
 use crate::plugins::PluginCapabilitySummary;
 
-pub(crate) fn render_plugins_section(plugins: &[PluginCapabilitySummary]) -> Option<String> {
+pub(crate) fn render_plugin_instructions(
+    plugins: &[PluginCapabilitySummary],
+) -> Option<PluginInstructions> {
     if plugins.is_empty() {
         return None;
     }
@@ -27,7 +30,9 @@ pub(crate) fn render_plugins_section(plugins: &[PluginCapabilitySummary]) -> Opt
             .to_string(),
     );
 
-    Some(lines.join("\n"))
+    Some(PluginInstructions {
+        text: lines.join("\n"),
+    })
 }
 
 pub(crate) fn render_explicit_plugin_instructions(
